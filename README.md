@@ -1,6 +1,10 @@
 # StockTrading
 
-StockTrading is a personal tool for people who buy and sell stocks, ETFs, ETCs and other financial instruments. It does two things.
+**Zainetto fiscale per Trade Republic** – scopri quante minusvalenze puoi ancora recuperare e quando scadono. Importi il CSV delle transazioni di Trade Republic e l'app calcola plusvalenze, minusvalenze e zainetto fiscale secondo le regole italiane.
+
+> Independent project, **not affiliated with Trade Republic Bank GmbH**.
+
+StockTrading is a personal tool for people who buy and sell stocks, ETFs, ETCs and other financial instruments, built first of all for Italian Trade Republic customers. It does two things.
 
 1. **Shows what you actually gained and lost.** You import the transaction history from your broker, or enter trades by hand, and the app works out the realized gain or loss of every sale, year by year and platform by platform.
 2. **Shows the capital losses you can still recover under Italian tax rules.** This is the main reason the project exists.
@@ -40,13 +44,55 @@ With this information you can plan a sale before a loss expires instead of findi
 
 ## Quick start (Docker)
 
+You need Docker with Docker Compose.
+
 ```bash
-cp .env.example .env        # then set STOCKTRADING_DB_CONNECTION
+cp .env.example .env        # then choose MYSQL_PASSWORD and MYSQL_ROOT_PASSWORD
 docker compose up -d --build
 ```
 
-Open <http://localhost:5080>. Database migrations run automatically at startup.
+Open <http://localhost:5080>. The stack starts the app and a MySQL database whose data is kept in the `db-data` volume. Database migrations run automatically at startup.
+
+### Using an existing MySQL server
+
+Create a `docker-compose.override.yml` next to `docker-compose.yml`. Docker Compose reads it automatically, and git ignores it.
+
+```yaml
+services:
+  app:
+    environment:
+      ConnectionStrings__Default: ${STOCKTRADING_DB_CONNECTION:?Set STOCKTRADING_DB_CONNECTION in .env}
+    depends_on: !reset {}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach a MySQL published on the host
+  db:
+    profiles: ["bundled-db"]                  # do not start the bundled database
+```
+
+Then add the connection string to `.env`:
+
+```bash
+STOCKTRADING_DB_CONNECTION=server=host.docker.internal;port=3306;database=stock_trading;user=...;password=...
+```
+
+The database is created automatically if the user has the rights to create it.
+
+## Security
+
+**The app has no login.** Anyone who can open the page can see and change your trades. For this reason the Docker setup publishes it on `127.0.0.1` only, so it is reachable from your own machine and not from the network.
+
+If you want to use it from other devices, do not open the port to the internet. Put it behind a VPN (for example WireGuard or Tailscale) or a reverse proxy that requires authentication.
+
+## Running without Docker (development)
+
+- API: set the connection string with `dotnet user-secrets set "ConnectionStrings:Default" "<connection string>" --project src/StockTrading.Api`, then `dotnet run --project src/StockTrading.Api`.
+- Web: `cd web && pnpm install && pnpm dev`, then open <http://localhost:5173>.
+- Tests: `dotnet test` and `cd web && pnpm test`.
 
 ## Disclaimer
 
 This project is a support tool and is **not tax advice**. Always check the figures against the statements from your broker and, if you have doubts, ask a tax professional.
+
+## License
+
+[MIT](LICENSE)

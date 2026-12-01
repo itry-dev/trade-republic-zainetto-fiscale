@@ -1,23 +1,45 @@
-# Web + API in one container (see Dockerfile).
-# The database is the existing MySQL container "ucrm-mysql", published on the host's port 3307.
+# Web + API in one container (see Dockerfile), plus a MySQL database with a persistent volume.
 #
-#   docker compose up -d --build     -> http://localhost:5080
+#   cp .env.example .env            -> set the passwords
+#   docker compose up -d --build    -> http://localhost:5080
 #
-# The connection string comes from the .env file next to this one (copy .env.example to .env).
+# To use a MySQL server you already have instead of the bundled one, see README.md
+# ("Using an existing MySQL server").
 name: stocktrading
 
 services:
   app:
     build: .
     image: stocktrading:latest
-    container_name: stocktrading
     restart: unless-stopped
     ports:
-      - "5080:8080"
+      # Bound to localhost only: the app has no login, so it must not be reachable from the network.
+      - "127.0.0.1:${STOCKTRADING_PORT:-5080}:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      # Overrides ConnectionStrings:Default in appsettings.json.
-      ConnectionStrings__Default: ${STOCKTRADING_DB_CONNECTION:?Set STOCKTRADING_DB_CONNECTION in .env}
-    extra_hosts:
-      # Lets the container reach ports published on the host (MySQL on 3307). Built into Docker Desktop, needed on Linux.
-      - "host.docker.internal:host-gateway"
+      # Overrides ConnectionStrings:Default (not set in appsettings.json).
+      ConnectionStrings__Default: server=db;port=3306;database=stock_trading;user=stocktrading;password=${MYSQL_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    # Without MYSQL_PASSWORD / MYSQL_ROOT_PASSWORD in .env the container refuses to start.
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: stock_trading
+      MYSQL_USER: stocktrading
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  db-data:

@@ -13,3 +13,7 @@ appsettings.*.local.json
 docker-compose.yml
 Dockerfile
 .dockerignore
+docker-compose.override.yml
+LICENSE
+README.md
+TECHNICAL.md

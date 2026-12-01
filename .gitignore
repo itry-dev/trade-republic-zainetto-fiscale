@@ -10,3 +10,6 @@ src/StockTrading.Api/wwwroot/
 
 # Internal technical documentation (not published)
 TECHNICAL.md
+
+# Local Docker Compose customizations (e.g. an existing MySQL server)
+docker-compose.override.yml
