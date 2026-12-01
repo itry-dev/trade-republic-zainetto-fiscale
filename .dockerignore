@@ -1,0 +1,15 @@
+# Keep the build context small and avoid copying local build output or secrets into the image.
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/*.user
+.vs/
+.git/
+tests/
+src/StockTrading.Api/wwwroot/
+appsettings.*.local.json
+.env
+docker-compose.yml
+Dockerfile
+.dockerignore

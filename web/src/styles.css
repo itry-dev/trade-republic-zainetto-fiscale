@@ -1,0 +1,37 @@
+/* Columns of numbers line up better with fixed-width digits. */
+.table td.text-end,
+.stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/*
+ * In dark mode Bootstrap's outline buttons keep the base colors, which are too dim on a dark background.
+ * Use Bootstrap's own lighter "text-emphasis" colors instead; the hover fills the button and uses dark text.
+ */
+[data-bs-theme='dark'] .btn-outline-primary {
+  --bs-btn-color: var(--bs-primary-text-emphasis);
+  --bs-btn-border-color: var(--bs-primary-text-emphasis);
+  --bs-btn-hover-color: var(--bs-dark);
+  --bs-btn-hover-bg: var(--bs-primary-text-emphasis);
+  --bs-btn-hover-border-color: var(--bs-primary-text-emphasis);
+  --bs-btn-active-color: var(--bs-dark);
+  --bs-btn-active-bg: var(--bs-primary-text-emphasis);
+  --bs-btn-active-border-color: var(--bs-primary-text-emphasis);
+}
+
+[data-bs-theme='dark'] .btn-outline-danger {
+  --bs-btn-color: var(--bs-danger-text-emphasis);
+  --bs-btn-border-color: var(--bs-danger-text-emphasis);
+  --bs-btn-hover-color: var(--bs-dark);
+  --bs-btn-hover-bg: var(--bs-danger-text-emphasis);
+  --bs-btn-hover-border-color: var(--bs-danger-text-emphasis);
+  --bs-btn-active-color: var(--bs-dark);
+  --bs-btn-active-bg: var(--bs-danger-text-emphasis);
+  --bs-btn-active-border-color: var(--bs-danger-text-emphasis);
+}

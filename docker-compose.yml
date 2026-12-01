@@ -1,0 +1,23 @@
+# Web + API in one container (see Dockerfile).
+# The database is the existing MySQL container "ucrm-mysql", published on the host's port 3307.
+#
+#   docker compose up -d --build     -> http://localhost:5080
+#
+# The connection string comes from the .env file next to this one (copy .env.example to .env).
+name: stocktrading
+
+services:
+  app:
+    build: .
+    image: stocktrading:latest
+    container_name: stocktrading
+    restart: unless-stopped
+    ports:
+      - "5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Overrides ConnectionStrings:Default in appsettings.json.
+      ConnectionStrings__Default: ${STOCKTRADING_DB_CONNECTION:?Set STOCKTRADING_DB_CONNECTION in .env}
+    extra_hosts:
+      # Lets the container reach ports published on the host (MySQL on 3307). Built into Docker Desktop, needed on Linux.
+      - "host.docker.internal:host-gateway"

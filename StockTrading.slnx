@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StockTrading.Api/StockTrading.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StockTrading.Tests/StockTrading.Tests.csproj" />
+  </Folder>
+</Solution>
