@@ -17,3 +17,5 @@ docker-compose.override.yml
 LICENSE
 README.md
 TECHNICAL.md
+samples/
+docs/

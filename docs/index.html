@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zainetto fiscale Trade Republic</title>
+  <meta name="description" content="Scopri quante minusvalenze puoi ancora recuperare con Trade Republic e quando scadono. Gratuito, open source, i dati restano sul tuo computer.">
+  <meta property="og:title" content="Zainetto fiscale per Trade Republic">
+  <meta property="og:description" content="Plusvalenze, minusvalenze recuperabili e scadenze secondo le regole fiscali italiane. Gratuito e open source.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='9' width='22' height='19' rx='5' fill='%231f6f5c'/%3E%3Cpath d='M11 9V7a5 5 0 0 1 10 0v2' fill='none' stroke='%231f6f5c' stroke-width='3'/%3E%3Crect x='11' y='16' width='10' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --text: #1c2321;
+      --muted: #5b6662;
+      --border: #e2e0d8;
+      --accent: #1f6f5c;
+      --accent-soft: #e3f0ec;
+      --warn: #a5560b;
+      --warn-soft: #fbeedd;
+      --danger: #a33a3a;
+      --code-bg: #1c2321;
+      --code-text: #e8efe9;
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121614;
+        --surface: #1b211e;
+        --text: #e7ece9;
+        --muted: #9aa6a1;
+        --border: #2c3531;
+        --accent: #5fc2a6;
+        --accent-soft: #1d3530;
+        --warn: #e9a55c;
+        --warn-soft: #3a2b1a;
+        --danger: #e88a8a;
+        --code-bg: #0b0e0d;
+        --code-text: #d9e4dd;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+
+    header.top { padding: 20px 0; }
+    header.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .brand span { color: var(--accent); }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-ghost { color: var(--accent); }
+
+    .hero { padding: 48px 0 32px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.02em; }
+    .hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; margin: 0 0 28px; }
+    .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    section { padding: 40px 0; }
+    h2 { font-size: 1.7rem; margin: 0 0 12px; letter-spacing: -0.01em; }
+    p.section-intro { color: var(--muted); margin: 0 0 24px; max-width: 680px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    /* Example of the summary computed on the demo file. */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 8px; }
+    .stat { border-radius: 10px; padding: 16px; background: var(--accent-soft); }
+    .stat.warn { background: var(--warn-soft); }
+    .stat .label { font-size: 0.9rem; color: var(--muted); }
+    .stat .value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat.warn .value { color: var(--warn); }
+    .stat .expired { color: var(--danger); }
+    .caption { font-size: 0.9rem; color: var(--muted); margin: 14px 0 0; }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .step .num {
+      display: inline-grid; place-items: center;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent); color: var(--bg); font-weight: 700; margin-bottom: 10px;
+    }
+    .step h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    .step p { margin: 0; color: var(--muted); }
+
+    .media { margin: 0; }
+    .media video, .media img { width: 100%; display: block; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+    .media figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+    .media-placeholder {
+      display: none;
+      border: 2px dashed var(--border); border-radius: var(--radius);
+      padding: 48px 16px; text-align: center; color: var(--muted);
+    }
+    .media.missing video, .media.missing img { display: none; }
+    .media.missing .media-placeholder { display: block; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 24px; }
+
+    .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .rules h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .rules p { margin: 0; color: var(--muted); }
+
+    pre {
+      background: var(--code-bg); color: var(--code-text);
+      padding: 18px; border-radius: 10px; overflow-x: auto;
+      font: 0.92rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .note { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 14px 18px; border-radius: 8px; }
+
+    details { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { color: var(--muted); margin: 10px 0 0; }
+
+    footer { padding: 40px 0 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#">Zainetto<span>.</span></a>
+      <a class="btn btn-ghost" href="https://github.com/itry-dev/trade-republic-zainetto-fiscale">GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <h1>Hai minusvalenze che stanno per scadere e non lo sai?</h1>
+      <p class="lead">
+        Importa l'export delle transazioni di Trade Republic e scopri subito quante minusvalenze puoi ancora recuperare,
+        quanto puoi risparmiare di tasse e entro quando usarle. Gratuito, open source, e i tuoi dati restano sul tuo computer.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#installa">Installalo in 2 minuti</a>
+        <a class="btn btn-ghost" href="#video">Guarda come funziona</a>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="card">
+          <h2>Cosa ti mostra</h2>
+          <p class="section-intro">Ecco il riepilogo calcolato sul file di esempio incluso nel progetto.</p>
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Minusvalenze disponibili</div>
+              <div class="value">425,60 €</div>
+            </div>
+            <div class="stat">
+              <div class="label">Tasse che puoi risparmiare</div>
+              <div class="value">110,66 €</div>
+            </div>
+            <div class="stat warn">
+              <div class="label">In scadenza il 31/12/2026</div>
+              <div class="value">123,60 €</div>
+            </div>
+            <div class="stat">
+              <div class="label">Già scadute</div>
+              <div class="value expired">43,00 €</div>
+            </div>
+          </div>
+          <p class="caption">Per ogni minusvalenza vedi l'importo, quanto ne hai già usato e la data di scadenza, così sai quali usare per prime.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Come funziona</h2>
+        <div class="steps">
+          <div class="card step">
+            <div class="num">1</div>
+            <h3>Esporta da Trade Republic</h3>
+            <p>Dall'app o dal sito scarica l'export completo delle transazioni in formato CSV.</p>
+          </div>
+          <div class="card step">
+            <div class="num">2</div>
+            <h3>Importa il file</h3>
+            <p>Caricalo nella pagina "Import". Le operazioni già importate vengono riconosciute e saltate.</p>
+          </div>
+          <div class="card step">
+            <div class="num">3</div>
+            <h3>Leggi il tuo zainetto</h3>
+            <p>Plusvalenze e minusvalenze anno per anno, minus disponibili, scadenze e tasse recuperabili.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="video">
+      <div class="wrap">
+        <h2>Guardalo in azione</h2>
+        <p class="section-intro">Un minuto, con dati di esempio: import del file, riepilogo dello zainetto, elenco delle operazioni.</p>
+        <figure class="media">
+          <video src="media/demo.mp4" poster="media/demo-poster.png" controls muted playsinline preload="metadata"></video>
+          <div class="media-placeholder">Video in arrivo</div>
+        </figure>
+        <div class="gallery">
+          <figure class="media">
+            <img src="media/riepilogo.png" alt="Riepilogo dello zainetto fiscale con minusvalenze disponibili, scadute e in scadenza" loading="lazy" style="min-height:160px">
+            <div class="media-placeholder">Screenshot del riepilogo in arrivo</div>
+            <figcaption>Riepilogo dello zainetto e minusvalenze con le scadenze</figcaption>
+          </figure>
+          <figure class="media">
+            <img src="media/modifica_voce.png" alt="Modifica una voce" loading="lazy" style="min-height:160px">
+            <div class="media-placeholder">Screenshot della modifica in arrivo</div>
+            <figcaption>Modifica una voce</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Le regole italiane, applicate per te</h2>
+        <p class="section-intro">Calcolo secondo il regime amministrato, quello di Trade Republic per i clienti italiani.</p>
+        <div class="rules">
+          <div class="card">
+            <h3>Scadenza a 4 anni</h3>
+            <p>Una minusvalenza compensa le plusvalenze fino al 31 dicembre del quarto anno successivo. Poi è persa.</p>
+          </div>
+          <div class="card">
+            <h3>ETF: attenzione</h3>
+            <p>Le plusvalenze su ETF sono redditi di capitale: non compensano le minus e sono sempre tassate. Le minus sugli ETF invece entrano nello zainetto.</p>
+          </div>
+          <div class="card">
+            <h3>Azioni, ETC, obbligazioni</h3>
+            <p>Le plusvalenze sono redditi diversi e assorbono le minus disponibili, partendo dalla più vecchia.</p>
+          </div>
+          <div class="card">
+            <h3>Costo medio ponderato</h3>
+            <p>Il guadagno di ogni vendita è calcolato sul costo medio per ISIN, commissioni incluse. La Tobin tax non è deducibile.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="installa">
+      <div class="wrap">
+        <h2>Installalo in 2 minuti</h2>
+        <p class="section-intro">Ti serve <a href="https://docs.docker.com/get-started/get-docker/">Docker</a>. Poi da un terminale:</p>
+<pre><code>git clone https://github.com/itry-dev/trade-republic-zainetto-fiscale.git
+cd trade-republic-zainetto-fiscale
+cp .env.example .env      # scegli due password per il database
+docker compose up -d --build</code></pre>
+        <p>Apri <strong>http://localhost:5080</strong>. Vuoi provarlo prima di usare i tuoi dati? Importa il file di esempio <code>samples/trade-republic-demo.csv</code>.</p>
+        <p class="note">
+          <strong>I tuoi dati restano tuoi.</strong> L'app gira sul tuo computer e non invia nulla a nessuno.
+          Non ha un login: per questo è raggiungibile solo da <code>localhost</code>. Non esporla su internet.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Domande frequenti</h2>
+        <details>
+          <summary>È gratuito?</summary>
+          <p>Sì. È un progetto open source con licenza MIT.</p>
+        </details>
+        <details>
+          <summary>Funziona con altri broker?</summary>
+          <p>Per ora importa solo l'export di Trade Republic. Le operazioni di altri broker si possono inserire a mano, e il progetto è pensato per aggiungere altri formati.</p>
+        </details>
+        <details>
+          <summary>I numeri coincidono con quelli di Trade Republic?</summary>
+          <p>Il calcolo segue le stesse regole, ma piccole differenze sono possibili, per esempio negli arrotondamenti o se lo storico importato è incompleto. Se manca un acquisto, l'app lo segnala. Fai sempre riferimento ai documenti fiscali del broker.</p>
+        </details>
+        <details>
+          <summary>Chi ha accesso ai miei dati?</summary>
+          <p>Solo tu. Il database gira sul tuo computer, in Docker.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Strumento di supporto, <strong>non costituisce consulenza fiscale</strong>. Verifica sempre i dati con i documenti del tuo broker e, in caso di dubbi, rivolgiti a un professionista.</p>
+      <p>Progetto indipendente, non affiliato a Trade Republic Bank GmbH. · <a href="https://github.com/itry-dev/trade-republic-zainetto-fiscale">Codice sorgente</a> · Licenza MIT</p>
+    </div>
+  </footer>
+
+  <script>
+    // Until the video and the screenshots are added to docs/media, show a placeholder instead of a broken element.
+    function markMissing(element) {
+      element.closest('.media').classList.add('missing');
+    }
+
+    document.querySelectorAll('.media video, .media img').forEach(function (element) {
+      element.addEventListener('error', function () { markMissing(element); });
+
+      // The load may have failed before this script ran.
+      var imageFailed = element.tagName === 'IMG' && element.complete && element.naturalWidth === 0;
+      var videoFailed = element.tagName === 'VIDEO' && element.error !== null;
+      if (imageFailed || videoFailed) {
+        markMissing(element);
+      }
+    });
+  </script>
+</body>
+</html>

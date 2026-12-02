@@ -3,6 +3,8 @@
 **Zainetto fiscale per Trade Republic** – scopri quante minusvalenze puoi ancora recuperare e quando scadono. Importi il CSV delle transazioni di Trade Republic e l'app calcola plusvalenze, minusvalenze e zainetto fiscale secondo le regole italiane.
 
 > Independent project, **not affiliated with Trade Republic Bank GmbH**.
+>
+> Website: <https://itry-dev.github.io/trade-republic-zainetto-fiscale/>
 
 StockTrading is a personal tool for people who buy and sell stocks, ETFs, ETCs and other financial instruments, built first of all for Italian Trade Republic customers. It does two things.
 
@@ -52,6 +54,16 @@ docker compose up -d --build
 ```
 
 Open <http://localhost:5080>. The stack starts the app and a MySQL database whose data is kept in the `db-data` volume. Database migrations run automatically at startup.
+
+### Try it with demo data
+
+`samples/trade-republic-demo.csv` is a Trade Republic export with made-up trades. It shows every rule: a loss that has already expired, a loss that expires at the end of 2026, ETF gains that cannot be offset, and ETC gains that can. To try it without touching your own data, start a separate demo instance with its own database:
+
+```bash
+docker compose -p stocktrading-demo -f docker-compose.yml --env-file samples/demo.env up -d --build
+```
+
+Open <http://localhost:5081> and import the file from the "Import" page. To remove the demo and its data, run `docker compose -p stocktrading-demo -f docker-compose.yml down -v`.
 
 ### Using an existing MySQL server
 
